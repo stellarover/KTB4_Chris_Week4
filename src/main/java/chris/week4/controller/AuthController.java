@@ -2,10 +2,12 @@ package chris.week4.controller;
 
 import chris.week4.dto.LoginRequest;
 import chris.week4.dto.SignupRequest;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
+@CrossOrigin(origins = {
+        "http://127.0.0.1:5500",
+        "http://localhost:5500"
+})
 @RestController
 public class AuthController {
 

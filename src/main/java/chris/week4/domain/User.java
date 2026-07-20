@@ -46,4 +46,5 @@ public class User {
     public String getProfileImage() { return profileImage; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
+
 }
