@@ -56,6 +56,10 @@ public class Post {
         this.deletedAt = LocalDateTime.now();
     }
 
+    public void increaseViewCount() {
+        this.viewCount++;
+    }
+
     public Long getId() { return id; }
     public User getAuthor() { return author; }
     public String getTitle() { return title; }
