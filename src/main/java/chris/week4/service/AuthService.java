@@ -1,10 +1,10 @@
 package chris.week4.service;
 
 import chris.week4.domain.User;
-import chris.week4.dto.LoginRequest;
 import chris.week4.dto.SignupRequest;
 import chris.week4.repository.UserRepository;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -14,9 +14,14 @@ import org.springframework.web.server.ResponseStatusException;
 public class AuthService {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public AuthService(UserRepository userRepository) {
+    public AuthService(
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder
+    ) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     /**
@@ -51,48 +56,17 @@ public class AuthService {
             );
         }
 
+        String encodedPassword =
+                passwordEncoder.encode(password);
+
         User user = new User(
                 email,
-                password,
+                encodedPassword,
                 nickname,
                 null
         );
 
         userRepository.save(user);
-    }
-
-    /**
-     * 로그인
-     *
-     * 로그인에 성공한 사용자의 ID를 반환한다.
-     */
-    public Long login(LoginRequest request) {
-        String email = request.getEmail();
-        String password = request.getPassword();
-
-        if (email == null || email.isBlank()
-                || password == null || password.isBlank()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "이메일과 비밀번호를 입력해주세요."
-            );
-        }
-
-        User user = userRepository.findByEmail(email.trim())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED,
-                        "이메일 또는 비밀번호가 올바르지 않습니다."
-                ));
-
-        if (!user.getPassword().equals(password)) {
-            throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED,
-                    "이메일 또는 비밀번호가 올바르지 않습니다."
-            );
-        }
-
-        // 로그인한 사용자의 ID를 Controller에 반환
-        return user.getId();
     }
 
     /**
